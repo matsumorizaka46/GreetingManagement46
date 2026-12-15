@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>櫻坂46 ミーグリレポ帳</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@500;700&family=Yusei+Magic&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #f3f4f6;
+      --surface: #ffffff;
+      --accent: #111827;
+      --chat-bg: #efefef;
+      --bubble-bg: #e6e8f0;
+      --text-main: #111827;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #1f2937;
+      font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .theme-surface {
+      background-color: var(--surface) !important;
+      color: var(--text-main);
+    }
+
+    .theme-accent-bg {
+      background-color: var(--accent) !important;
+      color: #ffffff !important;
+    }
+
+    .theme-accent-text {
+      color: var(--accent) !important;
+    }
+
+    /* フォントバリエーション */
+    .font-gothic { font-family: 'Noto Sans JP', sans-serif; font-weight: 500; }
+    .font-bold-gothic { font-family: 'Noto Sans JP', sans-serif; font-weight: 900; }
+    .font-round { font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 700; }
+    .font-mincho { font-family: 'Noto Serif JP', serif; font-weight: 600; }
+    .font-pop { font-family: 'Yusei Magic', sans-serif; font-weight: 400; }
+
+    /* 文字サイズバリエーション */
+    .size-xs { font-size: 11px; line-height: 1.45; }
+    .size-sm { font-size: 13px; line-height: 1.5; }
+    .size-md { font-size: 15px; line-height: 1.55; }
+    .size-lg { font-size: 19px; line-height: 1.4; }
+    .size-xl { font-size: 24px; line-height: 1.3; }
+
+    /* インライン装飾 */
+    .inline-red { color: #dc2626; font-weight: 800; }
+    .inline-big { font-size: 1.35em; font-weight: 900; line-height: 1.2; }
+    .inline-small { font-size: 0.78em; color: #6b7280; font-weight: 500; }
+    .inline-blue { color: #2563eb; font-weight: 700; }
+
+    /* チャット風プレビュー領域 */
+    .chat-canvas {
+      background-color: #ffffff;
+      color: #1a1a1a;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .chat-body-area {
+      background-color: var(--chat-bg);
+      padding: 20px 14px 28px;
+    }
+
+    .chat-bubble {
+      background-color: var(--bubble-bg);
+      border-radius: 14px;
+      padding: 9px 13px;
+      max-width: 78%;
+      word-break: break-word;
+      white-space: pre-wrap;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.03);
+    }
+
+    .chat-bubble-me {
+      background-color: var(--bubble-bg);
+    }
+
+    .me-badge {
+      width: 34px;
+      height: 34px;
+      border: 1.5px solid #374151;
+      border-radius: 8px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      color: #111827;
+      flex-shrink: 0;
+    }
+
+    .avatar-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      object-fit: cover;
+      background-color: #d1d5db;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      color: #374151;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .bottom-nav {
+      padding-bottom: env(safe-area-inset-bottom, 8px);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app">
+    <!-- トップヘッダー -->
+    <header class="theme-surface sticky top-0 z-30 border-b border-gray-200 px-4 flex items-center justify-between py-2.5">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="backBtn" type="button" onclick="exitRepoEditor()" class="hidden p-1.5 -ml-1.5 rounded-lg text-gray-700 hover:bg-gray-100 active:scale-95">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <h1 id="headerTitle" class="text-base font-bold tracking-tight truncate">マイイベント</h1>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="openBackupModal()" title="データバックアップ" class="p-2 rounded-lg text-gray-600 hover:bg-gray-100 active:scale-95">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+          </svg>
+        </button>
+        <button type="button" onclick="toggleDrawer(true)" title="フォルダ一覧" class="p-2 rounded-lg text-gray-800 hover:bg-gray-100 active:scale-95 flex items-center gap-1 bg-gray-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+          </svg>
+          <span class="text-xs font-bold">フォルダ</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ領域 -->
+    <main class="flex-1 overflow-y-auto pb-24" id="mainScroll">
+      <!-- ==================== 1. マイイベント画面 ==================== -->
+      <section id="view-myevents" class="p-4 space-y-4">
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="openEventModal()" class="theme-surface flex items-center justify-center gap-1.5 border border-gray-300 font-bold text-xs py-3 px-3 rounded-xl shadow-sm active:scale-[0.98]">
+            <svg class="w-4 h-4 opacity-75" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            予定を登録
+          </button>
+          <button type="button" onclick="confirmCreateRepo()" class="theme-accent-bg flex items-center justify-center gap-1.5 font-bold text-xs py-3 px-3 rounded-xl shadow-sm active:scale-[0.98]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            レポ作成
+          </button>
+        </div>
+
+        <!-- 登録した参加予定リスト -->
+        <div class="theme-surface rounded-2xl border border-gray-200 p-3.5 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-xs font-bold text-gray-500 tracking-wider">参加予定（タップでレポ作成）</h2>
+            <span id="eventCountBadge" class="text-[11px] font-bold bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full">0件</span>
+          </div>
+          <div id="eventScheduleList" class="space-y-2"></div>
+        </div>
+
+        <!-- 登録済みレポ一覧 -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-0.5">
+            <h2 class="text-sm font-bold">登録済みレポ一覧</h2>
+            <span id="repoTotalBadge" class="text-xs text-gray-500 font-medium">0件</span>
+          </div>
+
+          <div class="flex gap-2">
+            <input id="repoSearchInput" type="text" oninput="renderRepoList()" placeholder="メンバー名・シングル・会話内容で検索" class="theme-surface flex-1 border border-gray-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-gray-500" />
+            <select id="repoTypeFilter" onchange="renderRepoList()" class="theme-surface border border-gray-200 rounded-xl px-2.5 py-2 text-xs font-medium focus:outline-none">
+              <option value="ALL">全種別</option>
+              <option value="個別オンライン">個別</option>
+              <option value="全国オンライン">全国</option>
+              <option value="リアル">リアル</option>
+              <option value="サイン会">サイン会</option>
+            </select>
+          </div>
+
+          <div id="repoCardList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. 実績画面 ==================== -->
+      <section id="view-stats" class="hidden p-4 space-y-4">
+        <div class="theme-surface rounded-2xl border border-gray-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold text-gray-500">累計参加サマリー（1枚＝9秒換算）</span>
+            <button type="button" onclick="switchMainTab('settings')" class="text-[11px] font-bold text-gray-500 underline">単価設定</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="bg-gray-50 rounded-xl p-2.5 border border-gray-100">
+              <div class="text-[11px] text-gray-500 font-medium">総使用枚数 / 秒数</div>
+              <div class="text-base font-black text-gray-900 mt-0.5"><span id="statTotalTickets">0</span><span class="text-xs font-bold">枚</span> / <span id="statTotalSeconds">0</span><span class="text-xs font-bold">秒</span></div>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-2.5 border border-gray-100">
+              <div class="text-[11px] text-gray-500 font-medium">累計金額 / 参加回数</div>
+              <div class="text-base font-black text-gray-900 mt-0.5"><span id="statTotalPrice">0</span><span class="text-xs font-bold">円</span> <span class="text-xs font-bold text-gray-500">(<span id="statTotalSessions">0</span>回)</span></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 mt-3 pt-3 border-t border-gray-100 text-center">
+            <div>
+              <div class="text-[10px] text-gray-500">個別</div>
+              <div id="statTypeKobetsu" class="text-xs font-bold text-gray-800 mt-0.5">0回 / 0枚</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-gray-500">全国</div>
+              <div id="statTypeZenkoku" class="text-xs font-bold text-gray-800 mt-0.5">0回 / 0枚</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-gray-500">リアル</div>
+              <div id="statTypeReal" class="text-xs font-bold text-gray-800 mt-0.5">0回 / 0枚</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-gray-500">サイン会</div>
+              <div id="statTypeSign" class="text-xs font-bold text-gray-800 mt-0.5">0回 / 0枚</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-0.5">
+            <h2 class="text-sm font-bold">メンバー別 参加実績</h2>
+            <select id="statsSortSelect" onchange="renderStatsView()" class="theme-surface border border-gray-200 rounded-lg px-2 py-1 text-xs">
+              <option value="tickets">枚数順</option>
+              <option value="sessions">参加回数順</option>
+              <option value="price">金額順</option>
+            </select>
+          </div>
+          <div id="memberStatsList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. ネタ管理画面 ==================== -->
+      <section id="view-neta" class="hidden p-4 space-y-4">
+        <div class="theme-surface rounded-2xl border border-gray-200 p-3.5 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">話すネタ・メモを追加</h2>
+            <span class="text-[11px] text-gray-400">次のミーグリ準備</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="netaMemberInput" type="text" placeholder="メンバー名（例：松田里奈）" class="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-900 focus:outline-none focus:bg-white focus:border-gray-500" />
+            <input id="netaTagInput" type="text" placeholder="タグ（例：次回京都 / ライブ感想）" class="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-900 focus:outline-none focus:bg-white focus:border-gray-500" />
+          </div>
+          <textarea id="netaContentInput" rows="2" placeholder="話したい内容やリアクション予定をメモ..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-900 focus:outline-none focus:bg-white focus:border-gray-500"></textarea>
+          <button type="button" onclick="addNetaItem()" class="theme-accent-bg w-full font-bold text-xs py-2.5 rounded-xl active:scale-[0.99]">
+            ＋ ネタを保存する
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <select id="netaMemberFilter" onchange="renderNetaList()" class="theme-surface border border-gray-200 rounded-xl px-3 py-1.5 text-xs font-medium">
+            <option value="ALL">全メンバー</option>
+          </select>
+          <label class="flex items-center gap-1.5 text-xs cursor-pointer select-none">
+            <input id="netaHideDone" type="checkbox" onchange="renderNetaList()" class="rounded border-gray-300" />
+            <span>消化済みを隠す</span>
+          </label>
+        </div>
+
+        <div id="netaListContainer" class="space-y-2"></div>
+      </section>
+
+      <!-- ==================== 4. 設定画面 ==================== -->
+      <section id="view-settings" class="hidden p-4 space-y-4">
+        <!-- ミーグリ1枚の値段設定 -->
+        <div class="theme-surface rounded-2xl border border-gray-200 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold">ミーグリ単価設定（円）</h2>
+              <p class="text-[11px] text-gray-500 mt-0.5">実績タブの金額集計に自動反映されます</p>
+            </div>
+            <button type="button" onclick="resetDefaultPrices()" class="text-[11px] font-bold text-gray-500 bg-gray-100 px-2.5 py-1 rounded-lg active:scale-95">
+              初期値に戻す
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-gray-50 border border-gray-200 rounded-xl p-2.5">
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">個別オンライン（1枚）</label>
+              <div class="flex items-center gap-1">
+                <input id="priceKobetsu" type="number" min="0" step="100" oninput="savePriceSettings()" class="w-full bg-white border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-gray-900" />
+                <span class="text-xs font-bold text-gray-600">円</span>
+              </div>
+            </div>
+
+            <div class="bg-gray-50 border border-gray-200 rounded-xl p-2.5">
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">全国オンライン（1枚）</label>
+              <div class="flex items-center gap-1">
+                <input id="priceZenkoku" type="number" min="0" step="100" oninput="savePriceSettings()" class="w-full bg-white border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-gray-900" />
+                <span class="text-xs font-bold text-gray-600">円</span>
+              </div>
+            </div>
+
+            <div class="bg-gray-50 border border-gray-200 rounded-xl p-2.5">
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">リアルミーグリ（1枚）</label>
+              <div class="flex items-center gap-1">
+                <input id="priceReal" type="number" min="0" step="100" oninput="savePriceSettings()" class="w-full bg-white border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-gray-900" />
+                <span class="text-xs font-bold text-gray-600">円</span>
+              </div>
+            </div>
+
+            <div class="bg-gray-50 border border-gray-200 rounded-xl p-2.5">
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">サイン会（2分間分）</label>
+              <div class="flex items-center gap-1">
+                <input id="priceSign" type="number" min="0" step="100" oninput="savePriceSettings()" class="w-full bg-white border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-gray-900" />
+                <span class="text-xs font-bold text-gray-600">円</span>
+              </div>
+            </div>
+          </div>
+          <p class="text-[10px] text-gray-400">※サイン会は口数により変動するため、デフォルトは2分間分の21,600円に設定されています（1枠あたりの基準額として計算）。</p>
+        </div>
+
+        <!-- 画面内の色カスタマイズ -->
+        <div class="theme-surface rounded-2xl border border-gray-200 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold">画面内のカラー設定</h2>
+              <p class="text-[11px] text-gray-500 mt-0.5">各パーツの色を自由にカスタマイズできます</p>
+            </div>
+            <button type="button" onclick="resetDefaultColors()" class="text-[11px] font-bold text-gray-500 bg-gray-100 px-2.5 py-1 rounded-lg active:scale-95">
+              初期色に戻す
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
+              <span class="text-xs font-bold text-gray-700">アプリ全体の背景色</span>
+              <div class="flex items-center gap-2">
+                <span id="hex_bgApp" class="text-[11px] font-mono text-gray-500">#f3f4f6</span>
+                <input id="color_bgApp" type="color" oninput="updateThemeColor('bgApp', this.value)" class="w-8 h-7 rounded cursor-pointer border border-gray-300" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
+              <span class="text-xs font-bold text-gray-700">カード・ヘッダー背景色</span>
+              <div class="flex items-center gap-2">
+                <span id="hex_surface" class="text-[11px] font-mono text-gray-500">#ffffff</span>
+                <input id="color_surface" type="color" oninput="updateThemeColor('surface', this.value)" class="w-8 h-7 rounded cursor-pointer border border-gray-300" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
+              <span class="text-xs font-bold text-gray-700">メインボタン・強調色</span>
+              <div class="flex items-center gap-2">
+                <span id="hex_accent" class="text-[11px] font-mono text-gray-500">#111827</span>
+                <input id="color_accent" type="color" oninput="updateThemeColor('accent', this.value)" class="w-8 h-7 rounded cursor-pointer border border-gray-300" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
+              <span class="text-xs font-bold text-gray-700">画面の基本文字色</span>
+              <div class="flex items-center gap-2">
+                <span id="hex_textMain" class="text-[11px] font-mono text-gray-500">#111827</span>
+                <input id="color_textMain" type="color" oninput="updateThemeColor('textMain', this.value)" class="w-8 h-7 rounded cursor-pointer border border-gray-300" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
+              <span class="text-xs font-bold text-gray-700">レポチャット背景色</span>
+              <div class="flex items-center gap-2">
+                <span id="hex_chatBg" class="text-[11px] font-mono text-gray-500">#efefef</span>
+                <input id="color_chatBg" type="color" oninput="updateThemeColor('chatBg', this.value)" class="w-8 h-7 rounded cursor-pointer border border-gray-300" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
+              <span class="text-xs font-bold text-gray-700">チャット吹き出し背景色</span>
+              <div class="flex items-center gap-2">
+                <span id="hex_bubbleBg" class="text-[11px] font-mono text-gray-500">#e6e8f0</span>
+                <input id="color_bubbleBg" type="color" oninput="updateThemeColor('bubbleBg', this.value)" class="w-8 h-7 rounded cursor-pointer border border-gray-300" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. レポ閲覧・編集・画像書き出し画面 ==================== -->
+      <section id="view-repo-editor" class="hidden p-3 space-y-3">
+        <div class="theme-surface rounded-xl border border-gray-200 p-1.5 flex items-center justify-between gap-1.5 shadow-sm">
+          <div class="flex bg-gray-100 p-0.5 rounded-lg flex-1">
+            <button id="subTabPreview" type="button" onclick="switchEditorSubTab('preview')" class="flex-1 py-1.5 text-xs font-bold rounded-md bg-white text-gray-900 shadow-sm">プレビュー</button>
+            <button id="subTabEdit" type="button" onclick="switchEditorSubTab('edit')" class="flex-1 py-1.5 text-xs font-bold rounded-md text-gray-500">会話・詳細編集</button>
+          </div>
+          <button type="button" onclick="exportChatImage()" class="theme-accent-bg text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1 active:scale-95 shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+            </svg>
+            PNG保存
+          </button>
+        </div>
+
+        <!-- プレビュー表示 -->
+        <div id="editorPreviewPane" class="space-y-3">
+          <div id="captureTarget" class="chat-canvas shadow-sm border border-gray-200">
+            <!-- レポ個別ヘッダー画像エリア（未登録時は白背景のまま） -->
+            <div id="prevRepoHeaderBanner" class="w-full bg-white hidden">
+              <img id="prevRepoHeaderImg" src="" alt="レポヘッダー画像" class="w-full h-auto block object-cover" />
+            </div>
+
+            <div class="chat-body-area">
+              <!-- ヘッダー部 -->
+              <div class="relative flex flex-col items-center text-center mb-4">
+                <div class="absolute right-1 top-10 flex flex-col items-end text-gray-700">
+                  <div class="flex items-center gap-1 text-xs font-bold">
+                    <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+                    </svg>
+                    <span id="prevTickets">3</span>
+                  </div>
+                  <span id="prevSeconds" class="text-[10px] font-bold text-gray-500 mt-0.5">27秒</span>
+                </div>
+
+                <div id="prevMemberAvatarLarge" class="w-20 h-20 rounded-full bg-gray-300 overflow-hidden flex items-center justify-center text-xl font-bold text-gray-600 shadow-sm mb-2">
+                  櫻
+                </div>
+                <div id="prevMemberName" class="text-[15px] font-bold text-gray-900 tracking-wide">メンバー名</div>
+                <div id="prevDateFormatted" class="text-[11px] font-bold text-gray-700 mt-0.5">2026/12/13</div>
+                <div id="prevEventTag" class="text-[10px] font-medium text-gray-600 mt-0.5">#櫻坂46_愛MUSTBE 1部</div>
+              </div>
+
+              <!-- チャット吹き出し・状況説明リスト -->
+              <div id="prevChatMessages" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" onclick="switchEditorSubTab('edit')" class="theme-surface flex-1 border border-gray-300 text-xs font-bold py-2.5 rounded-xl">
+              会話を編集する
+            </button>
+            <button type="button" onclick="deleteCurrentRepo()" class="theme-surface border border-red-200 text-red-600 text-xs font-bold px-3.5 py-2.5 rounded-xl">
+              削除
+            </button>
+          </div>
+        </div>
+
+        <!-- 編集フォームペイン -->
+        <div id="editorEditPane" class="hidden space-y-3">
+          <!-- イベント・フォルダ紐づけカード -->
+          <div class="theme-surface rounded-2xl border border-gray-200 p-3.5 space-y-2.5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-gray-500">イベント・フォルダ紐づけ</span>
+              <button type="button" onclick="openFolderSelectDialog()" class="text-xs font-bold text-gray-900 bg-gray-100 px-2.5 py-1 rounded-lg active:scale-95">
+                フォルダから選択
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-gray-500 mb-1">日程 (YYYYMMDD)</label>
+                <input id="editDate" type="text" maxlength="8" oninput="syncRepoMeta()" placeholder="20261213" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-gray-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-gray-500 mb-1">種別</label>
+                <select id="editType" onchange="syncRepoMeta()" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-bold text-gray-900">
+                  <option value="個別オンライン">個別オンライン</option>
+                  <option value="全国オンライン">全国オンライン</option>
+                  <option value="リアル">リアル</option>
+                  <option value="サイン会">サイン会</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="col-span-2">
+                <label class="block text-[10px] font-bold text-gray-500 mb-1">シングル・イベント名</label>
+                <input id="editSingle" type="text" oninput="syncRepoMeta()" placeholder="愛MUSTBE" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-gray-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-gray-500 mb-1">部</label>
+                <select id="editSlot" onchange="syncRepoMeta()" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-bold text-gray-900">
+                  <option value="1部">1部</option>
+                  <option value="2部">2部</option>
+                  <option value="3部">3部</option>
+                  <option value="4部">4部</option>
+                  <option value="5部">5部</option>
+                  <option value="6部">6部</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-gray-500 mb-1">参加メンバー</label>
+                <input id="editMember" type="text" oninput="onMemberInputChange()" placeholder="松田里奈" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-gray-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-gray-500 mb-1">枚数（1枚＝9秒）</label>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="changeTickets(-1)" class="w-7 h-7 rounded-lg bg-gray-100 text-gray-900 font-bold text-sm">-</button>
+                  <input id="editTickets" type="number" min="1" oninput="syncRepoMeta()" class="w-12 text-center bg-gray-50 border border-gray-200 rounded-lg py-1 text-xs font-bold text-gray-900" />
+                  <button type="button" onclick="changeTickets(1)" class="w-7 h-7 rounded-lg bg-gray-100 text-gray-900 font-bold text-sm">+</button>
+                  <span id="editSecondsLabel" class="text-[11px] font-bold text-gray-500 ml-1">27秒</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- レポ上部ヘッダー画像＆アイコン設定カード -->
+          <div class="theme-surface rounded-2xl border border-gray-200 p-3.5 space-y-3 shadow-sm">
+            <div class="space-y-2 pb-2.5 border-b border-gray-100">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold">レポ上部ヘッダー画像（未登録時は白背景）</span>
+                <button type="button" onclick="clearHeaderBanner()" class="text-[11px] text-red-500 font-bold">解除</button>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <div id="editHeaderBannerThumb" class="w-16 h-12 rounded-lg bg-white border border-gray-200 flex items-center justify-center text-[10px] text-gray-400 overflow-hidden shrink-0">
+                  白背景
+                </div>
+                <label class="cursor-pointer bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold px-3 py-2 rounded-xl">
+                  ヘッダー画像を選択
+                  <input type="file" accept="image/*" onchange="handleHeaderBannerUpload(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-gray-500">アイコン画像・バッジ設定</span>
+              <button id="btnReuseMemberAvatar" type="button" onclick="reuseSavedMemberAvatar()" class="hidden text-[11px] font-bold bg-gray-900 text-white px-2.5 py-1 rounded-lg active:scale-95">
+                前回の画像を使う
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <!-- メンバーアイコン設定＋ミニプレビュー -->
+              <div class="border border-gray-200 rounded-xl p-2.5 flex flex-col items-center gap-1.5">
+                <span class="text-[11px] font-bold text-gray-600">メンバーアイコン</span>
+                <div class="flex items-center gap-2 my-0.5">
+                  <div id="editMemberAvatarPreview" class="w-10 h-10 rounded-full bg-gray-200 border border-gray-300 flex items-center justify-center text-xs font-bold text-gray-600 overflow-hidden shrink-0">
+                    未設定
+                  </div>
+                  <span id="editMemberAvatarStatus" class="text-[10px] font-bold text-gray-400">未登録</span>
+                </div>
+                <label class="cursor-pointer bg-gray-100 hover:bg-gray-200 text-gray-800 text-[11px] font-bold px-2.5 py-1.5 rounded-lg">
+                  画像を選択
+                  <input type="file" accept="image/*" onchange="handleAvatarUpload(event, 'member')" class="hidden" />
+                </label>
+                <button type="button" onclick="clearAvatar('member')" class="text-[10px] text-gray-400 underline">リセット</button>
+              </div>
+
+              <!-- 自分アイコン設定＋ミニプレビュー -->
+              <div class="border border-gray-200 rounded-xl p-2.5 flex flex-col items-center gap-1.5">
+                <span class="text-[11px] font-bold text-gray-600">自分アイコン / 1文字</span>
+                <div class="flex items-center gap-2 my-0.5">
+                  <div id="editMeAvatarPreview" class="w-10 h-10 rounded-lg bg-white border border-gray-400 flex items-center justify-center text-sm font-bold text-gray-900 overflow-hidden shrink-0">
+                    も
+                  </div>
+                  <span id="editMeAvatarStatus" class="text-[10px] font-bold text-gray-400">文字バッジ</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <input id="editMeBadgeText" type="text" maxlength="2" oninput="syncRepoMeta()" placeholder="も" class="w-10 text-center bg-gray-50 border border-gray-300 rounded-lg py-1 text-xs font-bold text-gray-900" />
+                  <label class="cursor-pointer bg-gray-100 hover:bg-gray-200 text-gray-800 text-[11px] font-bold px-2 py-1.5 rounded-lg">
+                    画像
+                    <input type="file" accept="image/*" onchange="handleAvatarUpload(event, 'me')" class="hidden" />
+                  </label>
+                </div>
+                <button type="button" onclick="clearAvatar('me')" class="text-[10px] text-gray-400 underline">文字バッジに戻す</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 会話吹き出しエディタ一覧 -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-0.5">
+              <span class="text-xs font-bold">会話・状況説明タイムライン</span>
+              <span class="text-[10px] text-gray-400">選択文字の装飾も可能</span>
+            </div>
+            <div id="editMessageList" class="space-y-2.5"></div>
+
+            <!-- 吹き出し・状況説明追加ボタン群 -->
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" id="btnAddMe" onclick="addMessage('me')" class="theme-surface border border-gray-300 font-bold text-xs py-2.5 rounded-xl shadow-sm active:scale-95">
+                ＋ 自分
+              </button>
+              <button type="button" id="btnAddMember" onclick="addMessage('member')" class="theme-accent-bg font-bold text-xs py-2.5 rounded-xl shadow-sm active:scale-95">
+                ＋ メンバー
+              </button>
+              <button type="button" id="btnAddNarration" onclick="addMessage('narration')" class="bg-amber-50 border border-amber-300 text-amber-900 font-bold text-xs py-2.5 rounded-xl active:scale-95">
+                ＋ 状況・感情説明
+              </button>
+              <button type="button" id="btnAddStaff" onclick="addMessage('staff')" class="bg-gray-200 text-gray-800 font-bold text-xs py-2.5 rounded-xl active:scale-95">
+                ＋ お時間です
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 下部4タブナビゲーション（「マイイベント」「実績」「ネタ管理」「設定」） -->
+    <nav id="bottomNav" class="theme-surface bottom-nav fixed bottom-0 w-full max-w-[480px] border-t border-gray-200 grid grid-cols-4 pt-1.5 z-30">
+      <button type="button" onclick="switchMainTab('myevents')" id="nav-myevents" class="flex flex-col items-center justify-center py-1">
+        <div class="px-3 py-1 rounded-full bg-gray-900/10 mb-0.5" id="nav-pill-myevents">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <span class="text-[10px] font-bold">マイイベント</span>
+      </button>
+
+      <button type="button" onclick="switchMainTab('stats')" id="nav-stats" class="flex flex-col items-center justify-center py-1 text-gray-400">
+        <div class="px-3 py-1 rounded-full mb-0.5" id="nav-pill-stats">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+        </div>
+        <span class="text-[10px] font-bold">実績</span>
+      </button>
+
+      <button type="button" onclick="switchMainTab('neta')" id="nav-neta" class="flex flex-col items-center justify-center py-1 text-gray-400">
+        <div class="px-3 py-1 rounded-full mb-0.5" id="nav-pill-neta">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+        </div>
+        <span class="text-[10px] font-bold">ネタ管理</span>
+      </button>
+
+      <button type="button" onclick="switchMainTab('settings')" id="nav-settings" class="flex flex-col items-center justify-center py-1 text-gray-400">
+        <div class="px-3 py-1 rounded-full mb-0.5" id="nav-pill-settings">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </div>
+        <span class="text-[10px] font-bold">設定</span>
+      </button>
+    </nav>
+
+    <!-- 右側スライドドロワー -->
+    <div id="folderDrawerOverlay" onclick="toggleDrawer(false)" class="hidden fixed inset-0 bg-black/40 z-40"></div>
+    <aside id="folderDrawer" class="fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-white text-gray-900 z-50 transform translate-x-full transition-transform duration-200 flex flex-col shadow-2xl">
+      <div class="p-4 border-b border-gray-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-bold text-gray-900">レポ フォルダ階層</h2>
+          <p class="text-[10px] text-gray-500">シングル ＞ 日程 ＞ 部 ＞ メンバー</p>
+        </div>
+        <button type="button" onclick="toggleDrawer(false)" class="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="folderTreeContainer" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs"></div>
+    </aside>
+
+    <!-- モーダル0：レポ新規作成確認ダイアログ -->
+    <div id="createRepoConfirmModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white text-gray-900 w-full max-w-[360px] rounded-2xl p-4 space-y-3 shadow-xl">
+        <h3 class="text-sm font-bold text-gray-900">レポを新規作成しますか？</h3>
+        <p id="createRepoConfirmDesc" class="text-xs text-gray-600">新しいミーグリレポの編集画面を開きます。</p>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeCreateRepoConfirm()" class="flex-1 bg-gray-100 text-gray-700 font-bold text-xs py-2.5 rounded-xl">キャンセル</button>
+          <button type="button" onclick="executeConfirmedCreateRepo()" class="theme-accent-bg flex-1 font-bold text-xs py-2.5 rounded-xl">作成する</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- モーダル1：参加予定登録ダイアログ -->
+    <div id="eventModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-3">
+      <div class="bg-white text-gray-900 w-full max-w-[440px] rounded-2xl p-4 space-y-3 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-gray-900">マイイベント予定を登録</h3>
+          <button type="button" onclick="closeEventModal()" class="text-gray-400 hover:text-gray-700 text-lg font-bold">✕</button>
+        </div>
+        <div class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">日程 (YYYYMMDD)</label>
+              <input id="evDateInput" type="text" maxlength="8" oninput="updateEventNamePreview()" placeholder="20261213" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">種別</label>
+              <select id="evTypeInput" onchange="updateEventNamePreview()" class="w-full border border-gray-300 rounded-xl px-2.5 py-2 text-xs font-bold">
+                <option value="個別オンライン">個別オンライン</option>
+                <option value="全国オンライン">全国オンライン</option>
+                <option value="リアル">リアル</option>
+                <option value="サイン会">サイン会</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-2">
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">シングル名</label>
+              <input id="evSingleInput" type="text" oninput="updateEventNamePreview()" placeholder="愛MUSTBE" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">部</label>
+              <select id="evSlotInput" onchange="updateEventNamePreview()" class="w-full border border-gray-300 rounded-xl px-2.5 py-2 text-xs font-bold">
+                <option value="1部">1部</option>
+                <option value="2部">2部</option>
+                <option value="3部">3部</option>
+                <option value="4部">4部</option>
+                <option value="5部">5部</option>
+                <option value="6部">6部</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-2">
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">参加メンバー</label>
+              <input id="evMemberInput" type="text" oninput="updateEventNamePreview()" placeholder="松田里奈" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">保有枚数</label>
+              <input id="evTicketsInput" type="number" min="1" value="3" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs font-bold" />
+            </div>
+          </div>
+          <div class="bg-gray-50 border border-gray-200 rounded-xl p-2.5">
+            <div class="text-[10px] font-bold text-gray-400">自動生成されるイベント名</div>
+            <div id="evNamePreview" class="text-xs font-bold text-gray-800 mt-0.5 break-all">櫻坂46_愛MUSTBE 個別オンライン 1部 松田里奈</div>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeEventModal()" class="flex-1 bg-gray-100 text-gray-700 font-bold text-xs py-2.5 rounded-xl">キャンセル</button>
+          <button type="button" onclick="saveEventSchedule()" class="theme-accent-bg flex-1 font-bold text-xs py-2.5 rounded-xl">予定を保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- モーダル2：フォルダ連動イベント選択ダイアログ -->
+    <div id="folderSelectModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-3">
+      <div class="bg-white text-gray-900 w-full max-w-[440px] rounded-2xl p-4 space-y-3 shadow-xl max-h-[80vh] flex flex-col">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-gray-900">登録済み予定・フォルダから選択</h3>
+          <button type="button" onclick="closeFolderSelectDialog()" class="text-gray-400 hover:text-gray-700 text-lg font-bold">✕</button>
+        </div>
+        <div id="folderSelectOptions" class="flex-1 overflow-y-auto space-y-2 text-xs"></div>
+      </div>
+    </div>
+
+    <!-- モーダル3：バックアップ書き出し・読み込み -->
+    <div id="backupModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white text-gray-900 w-full max-w-[400px] rounded-2xl p-4 space-y-3 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-gray-900">データバックアップ (JSON)</h3>
+          <button type="button" onclick="closeBackupModal()" class="text-gray-400 hover:text-gray-700 text-lg font-bold">✕</button>
+        </div>
+        <p class="text-xs text-gray-600">機種変更やブラウザデータ消去に備えて、全レポ・予定・ネタ・設定をJSONファイルで保存・復元できます。</p>
+        <button type="button" onclick="downloadBackupJson()" class="theme-accent-bg w-full font-bold text-xs py-2.5 rounded-xl">
+          JSONファイルを書き出す
+        </button>
+        <label class="block w-full text-center bg-gray-100 text-gray-800 font-bold text-xs py-2.5 rounded-xl cursor-pointer">
+          JSONファイルから復元する
+          <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'sakurazaka_meguri_app_v6';
+    let msgSeq = 1;
+    function nextMsgId() {
+      msgSeq += 1;
+      return `msg_${Date.now()}_${msgSeq}`;
+    }
+
+    const DEFAULT_PRICES = {
+      '個別オンライン': 1200,
+      '全国オンライン': 1800,
+      'リアル': 1800,
+      'サイン会': 21600
+    };
+
+    const DEFAULT_THEME = {
+      bgApp: '#f3f4f6',
+      surface: '#ffffff',
+      accent: '#111827',
+      textMain: '#111827',
+      chatBg: '#efefef',
+      bubbleBg: '#e6e8f0'
+    };
+
+    // 初期状態：登録済みレポは空（0件）
+    const defaultState = {
+      events: [],
+      repos: [],
+      netas: [],
+      savedMeAvatar: '',
+      savedMeBadge: 'も',
+      prices: { ...DEFAULT_PRICES },
+      theme: { ...DEFAULT_THEME }
+    };
+
+    let state = loadState();
+    let currentMainTab = 'myevents';
+    let editingRepoId = null;
+    let pendingRepoPrefill = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return {
+          events: Array.isArray(parsed.events) ? parsed.events : [],
+          repos: Array.isArray(parsed.repos) ? parsed.repos.map(r => ({
+            ...r,
+            headerBanner: r.headerBanner || '',
+            messages: Array.isArray(r.messages) ? r.messages : []
+          })) : [],
+          netas: Array.isArray(parsed.netas) ? parsed.netas : [],
+          savedMeAvatar: parsed.savedMeAvatar || '',
+          savedMeBadge: parsed.savedMeBadge || 'も',
+          prices: { ...DEFAULT_PRICES, ...(parsed.prices || {}) },
+          theme: { ...DEFAULT_THEME, ...(parsed.theme || {}) }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('ストレージ保存容量の上限に達した可能性があります。');
+      }
+    }
+
+    // ==================== テーマカラー適用 ====================
+    function applyThemeColors() {
+      const t = { ...DEFAULT_THEME, ...(state.theme || {}) };
+      const root = document.documentElement;
+      root.style.setProperty('--bg-app', t.bgApp);
+      root.style.setProperty('--surface', t.surface);
+      root.style.setProperty('--accent', t.accent);
+      root.style.setProperty('--text-main', t.textMain);
+      root.style.setProperty('--chat-bg', t.chatBg);
+      root.style.setProperty('--bubble-bg', t.bubbleBg);
+    }
+
+    function renderSettingsView() {
+      const p = { ...DEFAULT_PRICES, ...(state.prices || {}) };
+      document.getElementById('priceKobetsu').value = p['個別オンライン'];
+      document.getElementById('priceZenkoku').value = p['全国オンライン'];
+      document.getElementById('priceReal').value = p['リアル'];
+      document.getElementById('priceSign').value = p['サイン会'];
+
+      const t = { ...DEFAULT_THEME, ...(state.theme || {}) };
+      ['bgApp', 'surface', 'accent', 'textMain', 'chatBg', 'bubbleBg'].forEach(key => {
+        const input = document.getElementById(`color_${key}`);
+        const hex = document.getElementById(`hex_${key}`);
+        if (input) input.value = t[key];
+        if (hex) hex.textContent = t[key];
+      });
+    }
+
+    function savePriceSettings() {
+      state.prices = {
+        '個別オンライン': Math.max(0, parseInt(document.getElementById('priceKobetsu').value, 10) || 0),
+        '全国オンライン': Math.max(0, parseInt(document.getElementById('priceZenkoku').value, 10) || 0),
+        'リアル': Math.max(0, parseInt(document.getElementById('priceReal').value, 10) || 0),
+        'サイン会': Math.max(0, parseInt(document.getElementById('priceSign').value, 10) || 0)
+      };
+      saveState();
+    }
+
+    function resetDefaultPrices() {
+      state.prices = { ...DEFAULT_PRICES };
+      saveState();
+      renderSettingsView();
+    }
+
+    function updateThemeColor(key, val) {
+      if (!state.theme) state.theme = { ...DEFAULT_THEME };
+      state.theme[key] = val;
+      const hex = document.getElementById(`hex_${key}`);
+      if (hex) hex.textContent = val;
+      applyThemeColors();
+      saveState();
+    }
+
+    function resetDefaultColors() {
+      state.theme = { ...DEFAULT_THEME };
+      applyThemeColors();
+      saveState();
+      renderSettingsView();
+    }
+
+    // ==================== アイコン使いまわし＆ミニプレビュー更新 ====================
+    function getSavedAvatarForMember(memberName) {
+      const target = (memberName || '').trim();
+      if (!target) return '';
+      const found = state.repos.find(r => (r.member || '').trim() === target && r.memberAvatar);
+      return found ? found.memberAvatar : '';
+    }
+
+    function updateAvatarMiniPreviews(repo) {
+      if (!repo) return;
+
+      // メンバーアイコンのミニプレビュー
+      const memPrev = document.getElementById('editMemberAvatarPreview');
+      const memStatus = document.getElementById('editMemberAvatarStatus');
+      if (memPrev && memStatus) {
+        if (repo.memberAvatar) {
+          memPrev.innerHTML = `<img src="${repo.memberAvatar}" class="w-full h-full object-cover" />`;
+          memStatus.textContent = '登録済み';
+          memStatus.className = 'text-[10px] font-bold text-emerald-600';
+        } else {
+          memPrev.innerHTML = escapeHtml((repo.member || '櫻').slice(0, 1));
+          memStatus.textContent = '未登録';
+          memStatus.className = 'text-[10px] font-bold text-gray-400';
+        }
+      }
+
+      // 自分アイコンのミニプレビュー
+      const mePrev = document.getElementById('editMeAvatarPreview');
+      const meStatus = document.getElementById('editMeAvatarStatus');
+      if (mePrev && meStatus) {
+        if (repo.meAvatar) {
+          mePrev.innerHTML = `<img src="${repo.meAvatar}" class="w-full h-full object-cover" />`;
+          meStatus.textContent = '画像登録済';
+          meStatus.className = 'text-[10px] font-bold text-emerald-600';
+        } else {
+          mePrev.innerHTML = escapeHtml(repo.meBadge || 'も');
+          meStatus.textContent = '文字バッジ';
+          meStatus.className = 'text-[10px] font-bold text-gray-500';
+        }
+      }
+    }
+
+    function refreshReuseAvatarButton() {
+      const repo = getCurrentRepo();
+      const btn = document.getElementById('btnReuseMemberAvatar');
+      if (!repo || !btn) return;
+      const saved = getSavedAvatarForMember(repo.member);
+      if (saved && repo.memberAvatar !== saved) {
+        btn.classList.remove('hidden');
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function reuseSavedMemberAvatar() {
+      const repo = getCurrentRepo();
+      if (!repo) return;
+      const saved = getSavedAvatarForMember(repo.member);
+      if (!saved) return;
+      repo.memberAvatar = saved;
+      saveState();
+      refreshReuseAvatarButton();
+      updateAvatarMiniPreviews(repo);
+      renderRepoPreview();
+    }
+
+    function formatEventTitle(item) {
+      return `櫻坂46_${item.single || 'シングル未設定'} ${item.type || '個別オンライン'} ${item.slot || '1部'} ${item.member || 'メンバー未設定'}`;
+    }
+
+    function formatSlashDate(yyyymmdd) {
+      const s = String(yyyymmdd || '').replace(/\D/g, '');
+      if (s.length === 8) return `${s.slice(0, 4)}/${s.slice(4, 6)}/${s.slice(6, 8)}`;
+      return yyyymmdd || '日付未設定';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatRichText(raw) {
+      let safe = escapeHtml(raw);
+      safe = safe.replace(/\[red\]([\s\S]*?)\[\/red\]/g, '<span class="inline-red">$1</span>');
+      safe = safe.replace(/\[big\]([\s\S]*?)\[\/big\]/g, '<span class="inline-big">$1</span>');
+      safe = safe.replace(/\[small\]([\s\S]*?)\[\/small\]/g, '<span class="inline-small">$1</span>');
+      safe = safe.replace(/\[blue\]([\s\S]*?)\[\/blue\]/g, '<span class="inline-blue">$1</span>');
+      return safe;
+    }
+
+    // ==================== タブ切り替え ====================
+    function switchMainTab(tab) {
+      currentMainTab = tab;
+      editingRepoId = null;
+
+      ['myevents', 'stats', 'neta', 'settings', 'repo-editor'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+      });
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+
+      document.getElementById('backBtn').classList.add('hidden');
+      document.getElementById('bottomNav').classList.remove('hidden');
+
+      const titles = {
+        myevents: 'マイイベント',
+        stats: '実績',
+        neta: 'ネタ管理',
+        settings: '設定'
+      };
+      document.getElementById('headerTitle').textContent = titles[tab] || 'マイイベント';
+
+      ['myevents', 'stats', 'neta', 'settings'].forEach(t => {
+        const btn = document.getElementById(`nav-${t}`);
+        const pill = document.getElementById(`nav-pill-${t}`);
+        if (t === tab) {
+          btn.classList.remove('text-gray-400');
+          btn.classList.add('theme-accent-text');
+          pill.classList.add('bg-gray-900/10');
+        } else {
+          btn.classList.add('text-gray-400');
+          btn.classList.remove('theme-accent-text');
+          pill.classList.remove('bg-gray-900/10');
+        }
+      });
+
+      if (tab === 'myevents') {
+        renderEventSchedules();
+        renderRepoList();
+      } else if (tab === 'stats') {
+        renderStatsView();
+      } else if (tab === 'neta') {
+        renderNetaList();
+      } else if (tab === 'settings') {
+        renderSettingsView();
+      }
+      document.getElementById('mainScroll').scrollTop = 0;
+    }
+
+    // ==================== マイイベント：予定管理 ====================
+    function renderEventSchedules() {
+      const container = document.getElementById('eventScheduleList');
+      document.getElementById('eventCountBadge').textContent = `${state.events.length}件`;
+
+      if (state.events.length === 0) {
+        container.innerHTML = `<div class="text-center py-4 text-xs text-gray-400">「予定を登録」から参加予定を追加できます</div>`;
+        return;
+      }
+
+      const sorted = [...state.events].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      container.innerHTML = sorted.map(ev => {
+        const title = formatEventTitle(ev);
+        const sec = (Number(ev.tickets) || 1) * 9;
+        return `
+          <div class="flex items-center justify-between gap-2 bg-gray-50 border border-gray-200 rounded-xl p-2.5">
+            <div onclick="confirmCreateRepoFromEvent('${ev.id}')" class="min-w-0 flex-1 cursor-pointer">
+              <div class="flex items-center gap-1.5 text-[11px] font-bold text-gray-500">
+                <span>${escapeHtml(ev.date)}</span>
+                <span class="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-gray-700">${ev.tickets}枚 (${sec}秒)</span>
+              </div>
+              <div class="text-xs font-bold text-gray-900 truncate mt-0.5">${escapeHtml(title)}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="confirmCreateRepoFromEvent('${ev.id}')" class="theme-accent-bg text-[11px] font-bold px-2.5 py-1.5 rounded-lg active:scale-95">
+                レポ作成
+              </button>
+              <button type="button" onclick="deleteEventSchedule('${ev.id}')" class="p-1.5 text-gray-400 hover:text-red-500">
+                ✕
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openEventModal() {
+      const today = new Date();
+      const ymd = `${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, '0')}${String(today.getDate()).padStart(2, '0')}`;
+      document.getElementById('evDateInput').value = ymd;
+      document.getElementById('evSingleInput').value = '愛MUSTBE';
+      document.getElementById('evTypeInput').value = '個別オンライン';
+      document.getElementById('evSlotInput').value = '1部';
+      document.getElementById('evMemberInput').value = '';
+      document.getElementById('evTicketsInput').value = 3;
+      updateEventNamePreview();
+      document.getElementById('eventModal').classList.remove('hidden');
+    }
+
+    function closeEventModal() {
+      document.getElementById('eventModal').classList.add('hidden');
+    }
+
+    function updateEventNamePreview() {
+      const item = {
+        single: document.getElementById('evSingleInput').value.trim(),
+        type: document.getElementById('evTypeInput').value,
+        slot: document.getElementById('evSlotInput').value,
+        member: document.getElementById('evMemberInput').value.trim()
+      };
+      document.getElementById('evNamePreview').textContent = formatEventTitle(item);
+    }
+
+    function saveEventSchedule() {
+      const date = document.getElementById('evDateInput').value.trim();
+      const single = document.getElementById('evSingleInput').value.trim() || '未設定';
+      const type = document.getElementById('evTypeInput').value;
+      const slot = document.getElementById('evSlotInput').value;
+      const member = document.getElementById('evMemberInput').value.trim() || 'メンバー未設定';
+      const tickets = Math.max(1, parseInt(document.getElementById('evTicketsInput').value, 10) || 1);
+
+      state.events.unshift({
+        id: 'ev_' + Date.now(),
+        date,
+        single,
+        type,
+        slot,
+        member,
+        tickets
+      });
+      saveState();
+      closeEventModal();
+      renderEventSchedules();
+    }
+
+    function deleteEventSchedule(id) {
+      state.events = state.events.filter(e => e.id !== id);
+      saveState();
+      renderEventSchedules();
+    }
+
+    // ==================== レポ新規作成確認ダイアログ ====================
+    function confirmCreateRepo(prefill = {}) {
+      pendingRepoPrefill = prefill;
+      const desc = document.getElementById('createRepoConfirmDesc');
+      if (prefill && prefill.member) {
+        desc.textContent = `「${prefill.member}（${prefill.slot || '1部'}）」のレポを新規作成しますか？`;
+      } else {
+        desc.textContent = '新しいミーグリレポの編集画面を開きます。';
+      }
+      document.getElementById('createRepoConfirmModal').classList.remove('hidden');
+    }
+
+    function confirmCreateRepoFromEvent(eventId) {
+      const ev = state.events.find(e => e.id === eventId);
+      if (!ev) return;
+      const savedAvatar = getSavedAvatarForMember(ev.member);
+      confirmCreateRepo({
+        date: ev.date,
+        single: ev.single,
+        type: ev.type,
+        slot: ev.slot,
+        member: ev.member,
+        tickets: ev.tickets,
+        memberAvatar: savedAvatar
+      });
+    }
+
+    function closeCreateRepoConfirm() {
+      pendingRepoPrefill = null;
+      document.getElementById('createRepoConfirmModal').classList.add('hidden');
+    }
+
+    function executeConfirmedCreateRepo() {
+      const prefill = pendingRepoPrefill || {};
+      closeCreateRepoConfirm();
+      createNewRepo(prefill);
+    }
+
+    // ==================== マイイベント：レポ一覧 ====================
+    function renderRepoList() {
+      const container = document.getElementById('repoCardList');
+      const keyword = (document.getElementById('repoSearchInput').value || '').trim().toLowerCase();
+      const typeFilter = document.getElementById('repoTypeFilter').value;
+
+      const filtered = state.repos.filter(r => {
+        if (typeFilter !== 'ALL' && r.type !== typeFilter) return false;
+        if (!keyword) return true;
+        const msgText = (r.messages || []).map(m => m.text).join(' ').toLowerCase();
+        const hay = `${r.date} ${r.single} ${r.member} ${r.slot} ${r.type} ${msgText}`.toLowerCase();
+        return hay.includes(keyword);
+      });
+
+      document.getElementById('repoTotalBadge').textContent = `${filtered.length}件`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="theme-surface rounded-2xl border border-dashed border-gray-300 p-8 text-center">
+            <p class="text-xs font-bold text-gray-500">登録されているレポはまだありません</p>
+            <p class="text-[11px] text-gray-400 mt-1">上の「レポ作成」ボタンから新しく記録できます</p>
+          </div>
+        `;
+        return;
+      }
+
+      const sorted = [...filtered].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      container.innerHTML = sorted.map(repo => {
+        const sec = (Number(repo.tickets) || 1) * 9;
+        const firstLines = (repo.messages || [])
+          .filter(m => m.sender !== 'staff')
+          .slice(0, 2)
+          .map(m => `${m.sender === 'member' ? repo.member : m.sender === 'narration' ? '状況' : '自分'}: ${m.text.replace(/\n/g, ' ')}`)
+          .join(' / ');
+
+        return `
+          <div onclick="openRepoEditor('${repo.id}')" class="theme-surface rounded-2xl border border-gray-200 overflow-hidden shadow-sm active:scale-[0.99] cursor-pointer">
+            ${repo.headerBanner ? `<img src="${repo.headerBanner}" class="w-full h-24 object-cover border-b border-gray-100" />` : ''}
+            <div class="p-3.5 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  ${repo.memberAvatar
+                    ? `<img src="${repo.memberAvatar}" class="w-10 h-10 rounded-full object-cover shrink-0 border border-gray-200" />`
+                    : `<div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-bold text-sm text-gray-700 shrink-0">${escapeHtml((repo.member || '櫻').slice(0, 1))}</div>`
+                  }
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-sm font-bold truncate">${escapeHtml(repo.member)}</span>
+                      <span class="text-[10px] font-bold bg-gray-100 text-gray-700 px-1.5 py-0.5 rounded">${escapeHtml(repo.slot)}</span>
+                      <span class="text-[10px] font-medium text-gray-500">${escapeHtml(repo.type)}</span>
+                    </div>
+                    <div class="text-[11px] text-gray-500 truncate mt-0.5">${escapeHtml(formatSlashDate(repo.date))} ・ ${escapeHtml(repo.single)}</div>
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-xs font-black">${repo.tickets}枚</div>
+                  <div class="text-[10px] font-bold text-gray-500">${sec}秒</div>
+                </div>
+              </div>
+              <div class="bg-gray-50 rounded-xl px-3 py-2 text-[11px] text-gray-600 truncate">
+                ${escapeHtml(firstLines || '（会話未入力）')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== 実績画面（単価計算連動） ====================
+    function calcRepoCost(repo) {
+      const prices = { ...DEFAULT_PRICES, ...(state.prices || {}) };
+      const t = Math.max(1, Number(repo.tickets) || 1);
+      if (repo.type === 'サイン会') {
+        return Number(prices['サイン会']) || 0;
+      }
+      const unit = Number(prices[repo.type]) || 0;
+      return unit * t;
+    }
+
+    function renderStatsView() {
+      let totalTickets = 0;
+      let totalPrice = 0;
+      let totalSessions = state.repos.length;
+      const typeMap = {
+        '個別オンライン': { count: 0, tickets: 0 },
+        '全国オンライン': { count: 0, tickets: 0 },
+        'リアル': { count: 0, tickets: 0 },
+        'サイン会': { count: 0, tickets: 0 }
+      };
+      const memberMap = {};
+
+      state.repos.forEach(r => {
+        const t = Math.max(1, Number(r.tickets) || 1);
+        const cost = calcRepoCost(r);
+        totalTickets += t;
+        totalPrice += cost;
+        const tp = typeMap[r.type] ? r.type : '個別オンライン';
+        typeMap[tp].count += 1;
+        typeMap[tp].tickets += t;
+
+        const name = (r.member || '未設定').trim();
+        if (!memberMap[name]) {
+          memberMap[name] = {
+            name,
+            avatar: r.memberAvatar || '',
+            tickets: 0,
+            price: 0,
+            sessions: 0,
+            byType: { '個別オンライン': 0, '全国オンライン': 0, 'リアル': 0, 'サイン会': 0 }
+          };
+        }
+        if (r.memberAvatar && !memberMap[name].avatar) memberMap[name].avatar = r.memberAvatar;
+        memberMap[name].tickets += t;
+        memberMap[name].price += cost;
+        memberMap[name].sessions += 1;
+        memberMap[name].byType[tp] += 1;
+      });
+
+      document.getElementById('statTotalTickets').textContent = totalTickets.toLocaleString();
+      document.getElementById('statTotalSeconds').textContent = (totalTickets * 9).toLocaleString();
+      document.getElementById('statTotalPrice').textContent = totalPrice.toLocaleString();
+      document.getElementById('statTotalSessions').textContent = totalSessions;
+
+      document.getElementById('statTypeKobetsu').textContent = `${typeMap['個別オンライン'].count}回 / ${typeMap['個別オンライン'].tickets}枚`;
+      document.getElementById('statTypeZenkoku').textContent = `${typeMap['全国オンライン'].count}回 / ${typeMap['全国オンライン'].tickets}枚`;
+      document.getElementById('statTypeReal').textContent = `${typeMap['リアル'].count}回 / ${typeMap['リアル'].tickets}枚`;
+      document.getElementById('statTypeSign').textContent = `${typeMap['サイン会'].count}回 / ${typeMap['サイン会'].tickets}枚`;
+
+      const sortKey = document.getElementById('statsSortSelect').value;
+      const list = Object.values(memberMap).sort((a, b) => b[sortKey] - a[sortKey]);
+      const container = document.getElementById('memberStatsList');
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="theme-surface rounded-2xl border border-gray-200 p-6 text-center text-xs text-gray-400">レポを登録するとメンバー別の参加実績・金額が自動集計されます</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((m, idx) => {
+        const sec = m.tickets * 9;
+        return `
+          <div class="theme-surface rounded-2xl border border-gray-200 p-3.5 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-5 text-xs font-black text-gray-400">${idx + 1}</span>
+                ${m.avatar
+                  ? `<img src="${m.avatar}" class="w-10 h-10 rounded-full object-cover border border-gray-200" />`
+                  : `<div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-bold text-sm text-gray-700">${escapeHtml(m.name.slice(0, 1))}</div>`
+                }
+                <div>
+                  <div class="text-sm font-bold">${escapeHtml(m.name)}</div>
+                  <div class="text-[11px] text-gray-500">参加 ${m.sessions}回 ・ ${m.price.toLocaleString()}円</div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-sm font-black">${m.tickets}枚</div>
+                <div class="text-[11px] font-bold text-gray-500">累計 ${sec}秒</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-4 gap-1 bg-gray-50 rounded-xl p-2 text-center text-[10px]">
+              <div><span class="text-gray-400 block">個別</span><span class="font-bold text-gray-800">${m.byType['個別オンライン']}回</span></div>
+              <div><span class="text-gray-400 block">全国</span><span class="font-bold text-gray-800">${m.byType['全国オンライン']}回</span></div>
+              <div><span class="text-gray-400 block">リアル</span><span class="font-bold text-gray-800">${m.byType['リアル']}回</span></div>
+              <div><span class="text-gray-400 block">サイン</span><span class="font-bold text-gray-800">${m.byType['サイン会']}回</span></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== ネタ管理画面 ====================
+    function addNetaItem() {
+      const member = document.getElementById('netaMemberInput').value.trim() || '全体・共通';
+      const tag = document.getElementById('netaTagInput').value.trim();
+      const content = document.getElementById('netaContentInput').value.trim();
+      if (!content) return;
+
+      state.netas.unshift({
+        id: 'neta_' + Date.now(),
+        member,
+        tag,
+        content,
+        done: false
+      });
+      document.getElementById('netaContentInput').value = '';
+      saveState();
+      renderNetaList();
+    }
+
+    function toggleNetaDone(id) {
+      const target = state.netas.find(n => n.id === id);
+      if (target) {
+        target.done = !target.done;
+        saveState();
+        renderNetaList();
+      }
+    }
+
+    function deleteNetaItem(id) {
+      state.netas = state.netas.filter(n => n.id !== id);
+      saveState();
+      renderNetaList();
+    }
+
+    function renderNetaList() {
+      const filterSelect = document.getElementById('netaMemberFilter');
+      const currentVal = filterSelect.value;
+      const members = Array.from(new Set(state.netas.map(n => n.member)));
+      filterSelect.innerHTML = `<option value="ALL">全メンバー (${state.netas.length})</option>` +
+        members.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+      if (members.includes(currentVal)) filterSelect.value = currentVal;
+
+      const hideDone = document.getElementById('netaHideDone').checked;
+      const selectedMember = filterSelect.value;
+
+      const filtered = state.netas.filter(n => {
+        if (hideDone && n.done) return false;
+        if (selectedMember !== 'ALL' && n.member !== selectedMember) return false;
+        return true;
+      });
+
+      const container = document.getElementById('netaListContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="theme-surface rounded-2xl border border-gray-200 p-6 text-center text-xs text-gray-400">登録されているネタメモはありません</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(n => `
+        <div class="theme-surface rounded-2xl border border-gray-200 p-3.5 shadow-sm flex items-start gap-2.5 ${n.done ? 'opacity-55' : ''}">
+          <input type="checkbox" ${n.done ? 'checked' : ''} onchange="toggleNetaDone('${n.id}')" class="mt-1 w-4 h-4 rounded border-gray-300 accent-gray-900 cursor-pointer" />
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-bold">${escapeHtml(n.member)}</span>
+              ${n.tag ? `<span class="text-[10px] font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">#${escapeHtml(n.tag)}</span>` : ''}
+            </div>
+            <p class="text-xs text-gray-700 mt-1 whitespace-pre-wrap ${n.done ? 'line-through' : ''}">${escapeHtml(n.content)}</p>
+          </div>
+          <button type="button" onclick="deleteNetaItem('${n.id}')" class="text-gray-400 hover:text-red-500 text-xs p-1">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // ==================== レポ作成・編集・チャットプレビュー ====================
+    function createNewRepo(prefill = {}) {
+      const today = new Date();
+      const ymd = `${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, '0')}${String(today.getDate()).padStart(2, '0')}`;
+      const memberName = prefill.member || '';
+      const inheritedAvatar = prefill.memberAvatar || getSavedAvatarForMember(memberName) || '';
+
+      // 会話・状況タイムラインは初期状態では空配列 []
+      const newRepo = {
+        id: 'repo_' + Date.now(),
+        date: prefill.date || ymd,
+        single: prefill.single || '愛MUSTBE',
+        type: prefill.type || '個別オンライン',
+        slot: prefill.slot || '1部',
+        member: memberName,
+        tickets: prefill.tickets || 3,
+        headerBanner: prefill.headerBanner || '',
+        memberAvatar: inheritedAvatar,
+        meAvatar: state.savedMeAvatar || '',
+        meBadge: state.savedMeBadge || 'も',
+        messages: []
+      };
+      state.repos.unshift(newRepo);
+      saveState();
+      openRepoEditor(newRepo.id, 'edit');
+    }
+
+    function openRepoEditor(repoId, initialSubTab = 'preview') {
+      const repo = state.repos.find(r => r.id === repoId);
+      if (!repo) return;
+      editingRepoId = repoId;
+
+      ['myevents', 'stats', 'neta', 'settings', 'repo-editor'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+      });
+      document.getElementById('view-repo-editor').classList.remove('hidden');
+      document.getElementById('backBtn').classList.remove('hidden');
+      document.getElementById('bottomNav').classList.add('hidden');
+      document.getElementById('headerTitle').textContent = `${repo.member || '新規レポ'} (${repo.slot})`;
+
+      document.getElementById('editDate').value = repo.date || '';
+      document.getElementById('editType').value = repo.type || '個別オンライン';
+      document.getElementById('editSingle').value = repo.single || '';
+      document.getElementById('editSlot').value = repo.slot || '1部';
+      document.getElementById('editMember').value = repo.member || '';
+      document.getElementById('editTickets').value = repo.tickets || 1;
+      document.getElementById('editSecondsLabel').textContent = `${(repo.tickets || 1) * 9}秒`;
+      document.getElementById('editMeBadgeText').value = repo.meBadge || 'も';
+
+      updateHeaderBannerUI(repo);
+      updateAvatarMiniPreviews(repo);
+      refreshReuseAvatarButton();
+      switchEditorSubTab(initialSubTab);
+      renderRepoPreview();
+      renderMessageEditorList();
+      document.getElementById('mainScroll').scrollTop = 0;
+    }
+
+    function onMemberInputChange() {
+      const repo = getCurrentRepo();
+      if (!repo) return;
+      const typedName = document.getElementById('editMember').value.trim();
+      repo.member = typedName;
+
+      if (!repo.memberAvatar && typedName) {
+        const saved = getSavedAvatarForMember(typedName);
+        if (saved) repo.memberAvatar = saved;
+      }
+
+      document.getElementById('headerTitle').textContent = `${repo.member || '新規レポ'} (${repo.slot})`;
+      saveState();
+      updateAvatarMiniPreviews(repo);
+      refreshReuseAvatarButton();
+      renderRepoPreview();
+    }
+
+    function updateHeaderBannerUI(repo) {
+      const bannerBox = document.getElementById('prevRepoHeaderBanner');
+      const bannerImg = document.getElementById('prevRepoHeaderImg');
+      const thumbBox = document.getElementById('editHeaderBannerThumb');
+
+      if (repo && repo.headerBanner) {
+        bannerImg.src = repo.headerBanner;
+        bannerBox.classList.remove('hidden');
+        thumbBox.innerHTML = `<img src="${repo.headerBanner}" class="w-full h-full object-cover" />`;
+      } else {
+        bannerImg.src = '';
+        bannerBox.classList.add('hidden');
+        thumbBox.innerHTML = `<span>白背景</span>`;
+      }
+    }
+
+    function handleHeaderBannerUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      const repo = getCurrentRepo();
+      if (!file || !repo) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        repo.headerBanner = e.target.result;
+        saveState();
+        updateHeaderBannerUI(repo);
+        renderRepoPreview();
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function clearHeaderBanner() {
+      const repo = getCurrentRepo();
+      if (!repo) return;
+      repo.headerBanner = '';
+      saveState();
+      updateHeaderBannerUI(repo);
+      renderRepoPreview();
+    }
+
+    function exitRepoEditor() {
+      switchMainTab(currentMainTab || 'myevents');
+    }
+
+    function switchEditorSubTab(tab) {
+      const prevBtn = document.getElementById('subTabPreview');
+      const editBtn = document.getElementById('subTabEdit');
+      if (tab === 'preview') {
+        document.getElementById('editorPreviewPane').classList.remove('hidden');
+        document.getElementById('editorEditPane').classList.add('hidden');
+        prevBtn.classList.add('bg-white', 'text-gray-900', 'shadow-sm');
+        prevBtn.classList.remove('text-gray-500');
+        editBtn.classList.remove('bg-white', 'text-gray-900', 'shadow-sm');
+        editBtn.classList.add('text-gray-500');
+        renderRepoPreview();
+      } else {
+        document.getElementById('editorPreviewPane').classList.add('hidden');
+        document.getElementById('editorEditPane').classList.remove('hidden');
+        editBtn.classList.add('bg-white', 'text-gray-900', 'shadow-sm');
+        editBtn.classList.remove('text-gray-500');
+        prevBtn.classList.remove('bg-white', 'text-gray-900', 'shadow-sm');
+        prevBtn.classList.add('text-gray-500');
+        const repo = getCurrentRepo();
+        updateAvatarMiniPreviews(repo);
+        refreshReuseAvatarButton();
+        renderMessageEditorList();
+      }
+    }
+
+    function getCurrentRepo() {
+      if (!editingRepoId && state.repos.length > 0) {
+        editingRepoId = state.repos[0].id;
+      }
+      return state.repos.find(r => r.id === editingRepoId);
+    }
+
+    function changeTickets(delta) {
+      const input = document.getElementById('editTickets');
+      const next = Math.max(1, (parseInt(input.value, 10) || 1) + delta);
+      input.value = next;
+      syncRepoMeta();
+    }
+
+    function syncRepoMeta() {
+      const repo = getCurrentRepo();
+      if (!repo) return;
+      repo.date = document.getElementById('editDate').value.trim();
+      repo.type = document.getElementById('editType').value;
+      repo.single = document.getElementById('editSingle').value.trim();
+      repo.slot = document.getElementById('editSlot').value;
+      repo.member = document.getElementById('editMember').value.trim();
+      repo.tickets = Math.max(1, parseInt(document.getElementById('editTickets').value, 10) || 1);
+      repo.meBadge = document.getElementById('editMeBadgeText').value.trim() || 'も';
+      state.savedMeBadge = repo.meBadge;
+
+      document.getElementById('editSecondsLabel').textContent = `${repo.tickets * 9}秒`;
+      document.getElementById('headerTitle').textContent = `${repo.member || '新規レポ'} (${repo.slot})`;
+      saveState();
+      updateAvatarMiniPreviews(repo);
+      refreshReuseAvatarButton();
+      renderRepoPreview();
+    }
+
+    function handleAvatarUpload(event, target) {
+      const file = event.target.files && event.target.files[0];
+      const repo = getCurrentRepo();
+      if (!file || !repo) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        if (target === 'member') {
+          repo.memberAvatar = e.target.result;
+          const mName = (repo.member || '').trim();
+          if (mName) {
+            state.repos.forEach(r => {
+              if ((r.member || '').trim() === mName) {
+                r.memberAvatar = e.target.result;
+              }
+            });
+          }
+        } else {
+          repo.meAvatar = e.target.result;
+          state.savedMeAvatar = e.target.result;
+        }
+        saveState();
+        updateAvatarMiniPreviews(repo);
+        refreshReuseAvatarButton();
+        renderRepoPreview();
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function clearAvatar(target) {
+      const repo = getCurrentRepo();
+      if (!repo) return;
+      if (target === 'member') {
+        repo.memberAvatar = '';
+      } else {
+        repo.meAvatar = '';
+        state.savedMeAvatar = '';
+      }
+      saveState();
+      updateAvatarMiniPreviews(repo);
+      refreshReuseAvatarButton();
+      renderRepoPreview();
+    }
+
+    function renderRepoPreview() {
+      const repo = getCurrentRepo();
+      if (!repo) return;
+
+      updateHeaderBannerUI(repo);
+
+      const sec = (Number(repo.tickets) || 1) * 9;
+      document.getElementById('prevTickets').textContent = repo.tickets;
+      document.getElementById('prevSeconds').textContent = `${sec}秒`;
+      document.getElementById('prevMemberName').textContent = repo.member || 'メンバー名';
+      document.getElementById('prevDateFormatted').textContent = formatSlashDate(repo.date);
+      document.getElementById('prevEventTag').textContent = `#櫻坂46_${repo.single || 'イベント'} ${repo.slot}`;
+
+      const largeAvatar = document.getElementById('prevMemberAvatarLarge');
+      if (repo.memberAvatar) {
+        largeAvatar.innerHTML = `<img src="${repo.memberAvatar}" class="w-full h-full object-cover" />`;
+      } else {
+        largeAvatar.textContent = (repo.member || '櫻').slice(0, 1);
+      }
+
+      const container = document.getElementById('prevChatMessages');
+      const msgs = repo.messages || [];
+
+      if (msgs.length === 0) {
+        container.innerHTML = `<div class="text-center py-6 text-[11px] text-gray-400">「会話・詳細編集」タブから発言や状況説明を追加してください</div>`;
+        return;
+      }
+
+      container.innerHTML = msgs.map((m, i) => {
+        const prevSender = i > 0 ? msgs[i - 1].sender : null;
+        const showAvatar = prevSender !== m.sender;
+
+        if (m.sender === 'staff') {
+          return `
+            <div class="flex flex-col items-center justify-center py-2 text-center">
+              <div class="w-6 h-6 rounded-full bg-gray-300 flex items-center justify-center text-gray-700 mb-1">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+                </svg>
+              </div>
+              <div class="text-[11px] font-bold text-gray-700">${escapeHtml(m.text || 'まもなくお時間です')}</div>
+            </div>
+          `;
+        }
+
+        if (m.sender === 'narration') {
+          const narColor = m.color || '#4b5563';
+          const narFont = `font-${m.font || 'gothic'}`;
+          return `
+            <div class="flex items-center justify-center py-1.5 px-3 text-center">
+              <div class="size-xs ${narFont} whitespace-pre-wrap" style="color: ${narColor};">${formatRichText(m.text || '')}</div>
+            </div>
+          `;
+        }
+
+        const sizeClass = `size-${m.size || 'md'}`;
+        const fontClass = `font-${m.font || 'gothic'}`;
+        const colorStyle = `color: ${m.color || '#111827'};`;
+        const formattedHtml = formatRichText(m.text || '');
+
+        if (m.sender === 'member') {
+          const avatarHtml = showAvatar
+            ? (repo.memberAvatar
+                ? `<img src="${repo.memberAvatar}" class="avatar-circle" />`
+                : `<div class="avatar-circle">${escapeHtml((repo.member || '櫻').slice(0, 1))}</div>`)
+            : `<div class="w-[34px] shrink-0"></div>`;
+
+          return `
+            <div class="flex items-start gap-2">
+              ${avatarHtml}
+              <div class="chat-bubble ${sizeClass} ${fontClass}" style="${colorStyle}">${formattedHtml}</div>
+            </div>
+          `;
+        } else {
+          const meBadgeHtml = showAvatar
+            ? (repo.meAvatar
+                ? `<img src="${repo.meAvatar}" class="avatar-circle rounded-lg" />`
+                : `<div class="me-badge">${escapeHtml(repo.meBadge || 'も')}</div>`)
+            : `<div class="w-[34px] shrink-0"></div>`;
+
+          return `
+            <div class="flex items-start justify-end gap-2">
+              <div class="chat-bubble chat-bubble-me ${sizeClass} ${fontClass}" style="${colorStyle}">${formattedHtml}</div>
+              ${meBadgeHtml}
+            </div>
+          `;
+        }
+      }).join('');
+    }
+
+    // ==================== 会話タイムライン編集 ====================
+    function renderMessageEditorList() {
+      const repo = getCurrentRepo();
+      if (!repo) return;
+      if (!Array.isArray(repo.messages)) repo.messages = [];
+      const container = document.getElementById('editMessageList');
+
+      if (repo.messages.length === 0) {
+        container.innerHTML = `<div class="theme-surface rounded-2xl border border-dashed border-gray-300 p-5 text-center text-xs text-gray-400">まだ会話が追加されていません。下のボタンから追加してください。</div>`;
+        return;
+      }
+
+      container.innerHTML = repo.messages.map((m, idx) => {
+        if (m.sender === 'staff') {
+          return `
+            <div class="bg-gray-100 border border-gray-300 rounded-xl p-2.5 flex items-center justify-between gap-2 text-gray-900">
+              <span class="text-xs font-bold text-gray-600">🕒 区切り：</span>
+              <input type="text" value="${escapeHtml(m.text)}" oninput="updateMsgField(${idx}, 'text', this.value)" class="flex-1 bg-white border border-gray-200 rounded-lg px-2 py-1 text-xs" />
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="moveMessage(${idx}, -1)" class="px-1.5 py-1 bg-white rounded text-xs">↑</button>
+                <button type="button" onclick="moveMessage(${idx}, 1)" class="px-1.5 py-1 bg-white rounded text-xs">↓</button>
+                <button type="button" onclick="deleteMessage(${idx})" class="px-1.5 py-1 text-red-500 text-xs font-bold">✕</button>
+              </div>
+            </div>
+          `;
+        }
+
+        if (m.sender === 'narration') {
+          return `
+            <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3 space-y-2 shadow-sm text-gray-900">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-amber-900 bg-amber-100 px-2.5 py-1 rounded-lg">
+                  状況・感情説明（小文字固定・色指定可）
+                </span>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="moveMessage(${idx}, -1)" class="w-7 h-7 bg-white rounded-lg text-xs font-bold">↑</button>
+                  <button type="button" onclick="moveMessage(${idx}, 1)" class="w-7 h-7 bg-white rounded-lg text-xs font-bold">↓</button>
+                  <button type="button" onclick="deleteMessage(${idx})" class="w-7 h-7 bg-red-50 text-red-600 rounded-lg text-xs font-bold">✕</button>
+                </div>
+              </div>
+              <textarea id="msgTextarea_${idx}" rows="2" oninput="updateMsgField(${idx}, 'text', this.value)" placeholder="例：少し照れながら笑顔でうなずく／胸がドキッとした" class="w-full bg-white border border-amber-200 rounded-xl p-2 text-xs focus:outline-none focus:border-amber-400">${escapeHtml(m.text)}</textarea>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] text-gray-500 font-bold">文字色指定:</span>
+                <div class="flex items-center gap-2">
+                  ${['#4b5563', '#111827', '#dc2626', '#2563eb'].map(c => `
+                    <button type="button" onclick="updateMsgField(${idx}, 'color', '${c}')" class="w-5 h-5 rounded-full border ${m.color === c ? 'ring-2 ring-offset-1 ring-gray-900' : 'border-gray-300'}" style="background:${c};"></button>
+                  `).join('')}
+                  <input type="color" value="${escapeHtml(m.color || '#4b5563')}" oninput="updateMsgField(${idx}, 'color', this.value)" class="w-6 h-6 p-0 border-0 bg-transparent cursor-pointer" title="任意の色を指定" />
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        const isMember = m.sender === 'member';
+        return `
+          <div class="theme-surface border ${isMember ? 'border-gray-300' : 'border-gray-200'} rounded-2xl p-3 space-y-2 shadow-sm">
+            <div class="flex items-center justify-between">
+              <button type="button" onclick="toggleMsgSender(${idx})" class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${isMember ? 'theme-accent-bg' : 'bg-gray-100 text-gray-800'}">
+                ${isMember ? `メンバー (${escapeHtml(repo.member || 'メンバー')})` : '自分'} ⇄
+              </button>
+              <div class="flex items-center gap-1 text-gray-900">
+                <button type="button" onclick="moveMessage(${idx}, -1)" class="w-7 h-7 bg-gray-100 rounded-lg text-xs font-bold">↑</button>
+                <button type="button" onclick="moveMessage(${idx}, 1)" class="w-7 h-7 bg-gray-100 rounded-lg text-xs font-bold">↓</button>
+                <button type="button" onclick="deleteMessage(${idx})" class="w-7 h-7 bg-red-50 text-red-600 rounded-lg text-xs font-bold">✕</button>
+              </div>
+            </div>
+
+            <textarea id="msgTextarea_${idx}" rows="2" oninput="updateMsgField(${idx}, 'text', this.value)" placeholder="発言内容を入力..." class="w-full bg-gray-50 border border-gray-200 rounded-xl p-2 text-xs text-gray-900 focus:outline-none focus:bg-white focus:border-gray-500">${escapeHtml(m.text)}</textarea>
+
+            <div class="grid grid-cols-3 gap-1.5 text-gray-900">
+              <select onchange="updateMsgField(${idx}, 'size', this.value)" class="bg-gray-50 border border-gray-200 rounded-lg px-1.5 py-1 text-[11px] font-bold">
+                <option value="xs" ${m.size === 'xs' ? 'selected' : ''}>極小（小声）</option>
+                <option value="sm" ${m.size === 'sm' ? 'selected' : ''}>小さめ</option>
+                <option value="md" ${m.size === 'md' ? 'selected' : ''}>標準サイズ</option>
+                <option value="lg" ${m.size === 'lg' ? 'selected' : ''}>大（強調）</option>
+                <option value="xl" ${m.size === 'xl' ? 'selected' : ''}>特大（叫び）</option>
+              </select>
+
+              <select onchange="updateMsgField(${idx}, 'font', this.value)" class="bg-gray-50 border border-gray-200 rounded-lg px-1.5 py-1 text-[11px] font-bold">
+                <option value="gothic" ${m.font === 'gothic' ? 'selected' : ''}>標準ゴシック</option>
+                <option value="bold-gothic" ${m.font === 'bold-gothic' ? 'selected' : ''}>極太ゴシック</option>
+                <option value="round" ${m.font === 'round' ? 'selected' : ''}>丸ゴシック</option>
+                <option value="mincho" ${m.font === 'mincho' ? 'selected' : ''}>明朝体</option>
+                <option value="pop" ${m.font === 'pop' ? 'selected' : ''}>ポップ体</option>
+              </select>
+
+              <div class="flex items-center justify-around bg-gray-50 border border-gray-200 rounded-lg px-1">
+                ${['#111827', '#dc2626', '#2563eb', '#6b7280'].map(c => `
+                  <button type="button" onclick="updateMsgField(${idx}, 'color', '${c}')" class="w-4 h-4 rounded-full border ${m.color === c ? 'ring-2 ring-offset-1 ring-gray-900' : 'border-gray-300'}" style="background:${c};"></button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1 pt-0.5 overflow-x-auto no-scrollbar">
+              <span class="text-[10px] text-gray-400 shrink-0">選択装飾:</span>
+              <button type="button" onclick="wrapSelection(${idx}, 'red')" class="text-[10px] font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded shrink-0">赤字</button>
+              <button type="button" onclick="wrapSelection(${idx}, 'big')" class="text-[10px] font-bold text-gray-800 bg-gray-100 px-2 py-0.5 rounded shrink-0">特大</button>
+              <button type="button" onclick="wrapSelection(${idx}, 'small')" class="text-[10px] font-bold text-gray-500 bg-gray-100 px-2 py-0.5 rounded shrink-0">小声/ト書き</button>
+              <button type="button" onclick="wrapSelection(${idx}, 'blue')" class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded shrink-0">青字</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateMsgField(idx, field, val) {
+      const repo = getCurrentRepo();
+      if (!repo || !repo.messages[idx]) return;
+      repo.messages[idx][field] = val;
+      saveState();
+      if (field === 'color') renderMessageEditorList();
+      renderRepoPreview();
+    }
+
+    function toggleMsgSender(idx) {
+      const repo = getCurrentRepo();
+      if (!repo || !repo.messages[idx]) return;
+      repo.messages[idx].sender = repo.messages[idx].sender === 'member' ? 'me' : 'member';
+      saveState();
+      renderMessageEditorList();
+      renderRepoPreview();
+    }
+
+    function addMessage(sender) {
+      const repo = getCurrentRepo();
+      if (!repo) return;
+      if (!Array.isArray(repo.messages)) repo.messages = [];
+
+      const newMsg = {
+        id: nextMsgId(),
+        sender,
+        text: sender === 'staff' ? 'まもなくお時間です' : '',
+        color: sender === 'narration' ? '#4b5563' : (sender === 'staff' ? '#374151' : '#111827'),
+        size: (sender === 'staff' || sender === 'narration') ? 'xs' : 'md',
+        font: 'gothic'
+      };
+
+      repo.messages.push(newMsg);
+      saveState();
+      renderMessageEditorList();
+      renderRepoPreview();
+
+      const lastIndex = repo.messages.length - 1;
+      const nextTextarea = document.getElementById(`msgTextarea_${lastIndex}`);
+      if (nextTextarea) {
+        nextTextarea.focus();
+        nextTextarea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function moveMessage(idx, dir) {
+      const repo = getCurrentRepo();
+      if (!repo) return;
+      const target = idx + dir;
+      if (target < 0 || target >= repo.messages.length) return;
+      const temp = repo.messages[idx];
+      repo.messages[idx] = repo.messages[target];
+      repo.messages[target] = temp;
+      saveState();
+      renderMessageEditorList();
+      renderRepoPreview();
+    }
+
+    function deleteMessage(idx) {
+      const repo = getCurrentRepo();
+      if (!repo) return;
+      repo.messages.splice(idx, 1);
+      saveState();
+      renderMessageEditorList();
+      renderRepoPreview();
+    }
+
+    function wrapSelection(idx, tag) {
+      const ta = document.getElementById(`msgTextarea_${idx}`);
+      const repo = getCurrentRepo();
+      if (!ta || !repo) return;
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const val = ta.value;
+      const selected = val.substring(start, end) || '強調';
+      const nextVal = val.substring(0, start) + `[${tag}]${selected}[/${tag}]` + val.substring(end);
+      repo.messages[idx].text = nextVal;
+      saveState();
+      renderMessageEditorList();
+      renderRepoPreview();
+    }
+
+    function deleteCurrentRepo() {
+      if (!editingRepoId) return;
+      state.repos = state.repos.filter(r => r.id !== editingRepoId);
+      saveState();
+      exitRepoEditor();
+    }
+
+    // ==================== PNG画像保存 ====================
+    async function exportChatImage() {
+      const target = document.getElementById('captureTarget');
+      const repo = getCurrentRepo();
+      if (!target || !repo) return;
+
+      switchEditorSubTab('preview');
+      try {
+        const canvas = await html2canvas(target, {
+          scale: 3,
+          backgroundColor: '#ffffff',
+          useCORS: true
+        });
+        const link = document.createElement('a');
+        link.download = `櫻坂46_${repo.date}_${repo.member || 'レポ'}_${repo.slot}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      } catch (e) {
+        alert('画像の生成に失敗しました。');
+      }
+    }
+
+    // ==================== 右側スライドドロワー ====================
+    function toggleDrawer(open) {
+      const overlay = document.getElementById('folderDrawerOverlay');
+      const drawer = document.getElementById('folderDrawer');
+      if (open) {
+        renderFolderTree();
+        overlay.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+      } else {
+        overlay.classList.add('hidden');
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    function renderFolderTree() {
+      const container = document.getElementById('folderTreeContainer');
+      const tree = {};
+
+      const allEntries = [
+        ...state.events.map(e => ({ ...e, kind: 'event' })),
+        ...state.repos.map(r => ({ ...r, kind: 'repo' }))
+      ];
+
+      allEntries.forEach(item => {
+        const s = item.single || '未分類シングル';
+        const d = item.date || '日付未定';
+        const sl = item.slot || '1部';
+        const m = item.member || 'メンバー未定';
+
+        tree[s] = tree[s] || {};
+        tree[s][d] = tree[s][d] || {};
+        tree[s][d][sl] = tree[s][d][sl] || {};
+        tree[s][d][sl][m] = tree[s][d][sl][m] || [];
+        tree[s][d][sl][m].push(item);
+      });
+
+      const singles = Object.keys(tree);
+      if (singles.length === 0) {
+        container.innerHTML = `<div class="text-center text-gray-400 py-8">まだフォルダデータがありません</div>`;
+        return;
+      }
+
+      container.innerHTML = singles.map(single => `
+        <details open class="bg-gray-50 rounded-xl border border-gray-200 p-2">
+          <summary class="font-bold text-gray-900 cursor-pointer select-none py-1">📁 ${escapeHtml(single)}</summary>
+          <div class="pl-3 mt-1 space-y-1.5 border-l border-gray-300">
+            ${Object.keys(tree[single]).sort().reverse().map(date => `
+              <details open>
+                <summary class="font-bold text-gray-700 cursor-pointer py-0.5">📅 ${escapeHtml(date)}</summary>
+                <div class="pl-3 mt-1 space-y-1 border-l border-gray-200">
+                  ${Object.keys(tree[single][date]).sort().map(slot => `
+                    <details open>
+                      <summary class="font-semibold text-gray-600 cursor-pointer">🕒 ${escapeHtml(slot)}</summary>
+                      <div class="pl-3 mt-1 space-y-1">
+                        ${Object.keys(tree[single][date][slot]).map(member => {
+                          const items = tree[single][date][slot][member];
+                          const repoItem = items.find(x => x.kind === 'repo');
+                          const evItem = items.find(x => x.kind === 'event');
+                          return `
+                            <div class="flex items-center justify-between bg-white border border-gray-200 rounded-lg px-2 py-1.5">
+                              <span class="font-bold text-gray-800">👤 ${escapeHtml(member)}</span>
+                              ${repoItem
+                                ? `<button type="button" onclick="toggleDrawer(false); openRepoEditor('${repoItem.id}')" class="theme-accent-bg text-[10px] font-bold px-2 py-0.5 rounded">レポを開く</button>`
+                                : `<button type="button" onclick="toggleDrawer(false); confirmCreateRepoFromEvent('${evItem.id}')" class="text-[10px] font-bold bg-gray-100 text-gray-800 px-2 py-0.5 rounded">＋作成</button>`
+                              }
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    </details>
+                  `).join('')}
+                </div>
+              </details>
+            `).join('')}
+          </div>
+        </details>
+      `).join('');
+    }
+
+    // ==================== フォルダ連動イベント選択ダイアログ ====================
+    function openFolderSelectDialog() {
+      const container = document.getElementById('folderSelectOptions');
+      const candidates = [
+        ...state.events.map(e => ({ ...e, label: '予定' })),
+        ...state.repos.map(r => ({ ...r, label: '既存レポ' }))
+      ];
+
+      if (candidates.length === 0) {
+        container.innerHTML = `<div class="text-center text-gray-400 py-6">選択できる登録済み予定がありません</div>`;
+      } else {
+        container.innerHTML = candidates.map((c, i) => `
+          <div onclick="applyFolderCandidate(${i})" class="p-2.5 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl cursor-pointer">
+            <div class="flex items-center justify-between text-[10px] text-gray-500 font-bold">
+              <span>${escapeHtml(c.date)} / ${escapeHtml(c.label)}</span>
+              <span>${c.tickets}枚 (${c.tickets * 9}秒)</span>
+            </div>
+            <div class="text-xs font-bold text-gray-900 mt-0.5">${escapeHtml(formatEventTitle(c))}</div>
+          </div>
+        `).join('');
+      }
+      window._folderCandidates = candidates;
+      document.getElementById('folderSelectModal').classList.remove('hidden');
+    }
+
+    function applyFolderCandidate(idx) {
+      const c = (window._folderCandidates || [])[idx];
+      if (!c) return;
+      document.getElementById('editDate').value = c.date || '';
+      document.getElementById('editType').value = c.type || '個別オンライン';
+      document.getElementById('editSingle').value = c.single || '';
+      document.getElementById('editSlot').value = c.slot || '1部';
+      document.getElementById('editMember').value = c.member || '';
+      document.getElementById('editTickets').value = c.tickets || 1;
+      syncRepoMeta();
+      closeFolderSelectDialog();
+    }
+
+    function closeFolderSelectDialog() {
+      document.getElementById('folderSelectModal').classList.add('hidden');
+    }
+
+    // ==================== バックアップ機能 ====================
+    function openBackupModal() {
+      document.getElementById('backupModal').classList.remove('hidden');
+    }
+    function closeBackupModal() {
+      document.getElementById('backupModal').classList.add('hidden');
+    }
+    function downloadBackupJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sakurazaka_meguri_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    function importBackupJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.repos)) {
+            state = {
+              events: parsed.events || [],
+              repos: parsed.repos || [],
+              netas: parsed.netas || [],
+              savedMeAvatar: parsed.savedMeAvatar || '',
+              savedMeBadge: parsed.savedMeBadge || 'も',
+              prices: { ...DEFAULT_PRICES, ...(parsed.prices || {}) },
+              theme: { ...DEFAULT_THEME, ...(parsed.theme || {}) }
+            };
+            applyThemeColors();
+            saveState();
+            closeBackupModal();
+            switchMainTab('myevents');
+            alert('データを復元しました。');
+          }
+        } catch (err) {
+          alert('JSONファイルの読み込みに失敗しました。');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // 初期テーマ適用＆初期描画
+    applyThemeColors();
+    switchMainTab('myevents');
+  </script>
+</body>
+</html>
