@@ -584,12 +584,12 @@
                 <span class="text-[11px] font-bold text-gray-600">自分アイコン / 1文字</span>
                 <div class="flex items-center gap-2 my-0.5">
                   <div id="editMeAvatarPreview" class="w-10 h-10 rounded-lg bg-white border border-gray-400 flex items-center justify-center text-sm font-bold text-gray-900 overflow-hidden shrink-0">
-                    も
+                    オ
                   </div>
                   <span id="editMeAvatarStatus" class="text-[10px] font-bold text-gray-400">文字バッジ</span>
                 </div>
                 <div class="flex items-center gap-1">
-                  <input id="editMeBadgeText" type="text" maxlength="2" oninput="syncRepoMeta()" placeholder="も" class="w-10 text-center bg-gray-50 border border-gray-300 rounded-lg py-1 text-xs font-bold text-gray-900" />
+                  <input id="editMeBadgeText" type="text" maxlength="2" oninput="syncRepoMeta()" placeholder="オ" class="w-10 text-center bg-gray-50 border border-gray-300 rounded-lg py-1 text-xs font-bold text-gray-900" />
                   <label class="cursor-pointer bg-gray-100 hover:bg-gray-200 text-gray-800 text-[11px] font-bold px-2 py-1.5 rounded-lg">
                     画像
                     <input type="file" accept="image/*" onchange="handleAvatarUpload(event, 'me')" class="hidden" />
@@ -2005,15 +2005,15 @@
 
       container.innerHTML = singles.map(single => `
         <details open class="bg-gray-50 rounded-xl border border-gray-200 p-2">
-          <summary class="font-bold text-gray-900 cursor-pointer select-none py-1">📁 ${escapeHtml(single)}</summary>
+          <summary class="font-bold text-gray-900 cursor-pointer select-none py-1">💿 ${escapeHtml(single)}</summary>
           <div class="pl-3 mt-1 space-y-1.5 border-l border-gray-300">
             ${Object.keys(tree[single]).sort().reverse().map(date => `
               <details open>
-                <summary class="font-bold text-gray-700 cursor-pointer py-0.5">📅 ${escapeHtml(date)}</summary>
+                <summary class="font-bold text-gray-700 cursor-pointer py-0.5">日程： ${escapeHtml(date)}</summary>
                 <div class="pl-3 mt-1 space-y-1 border-l border-gray-200">
                   ${Object.keys(tree[single][date]).sort().map(slot => `
                     <details open>
-                      <summary class="font-semibold text-gray-600 cursor-pointer">🕒 ${escapeHtml(slot)}</summary>
+                      <summary class="font-semibold text-gray-600 cursor-pointer">第 ${escapeHtml(slot)}</summary>
                       <div class="pl-3 mt-1 space-y-1">
                         ${Object.keys(tree[single][date][slot]).map(member => {
                           const items = tree[single][date][slot][member];
